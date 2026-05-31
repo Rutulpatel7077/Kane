@@ -23,9 +23,9 @@ sed -e "s|__BUN__|$BUN|g" -e "s|__PROJECT_DIR__|$PROJECT_DIR|g" "$TEMPLATE" > "$
 launchctl unload "$DEST" 2>/dev/null || true
 launchctl load "$DEST"
 
-echo "Installed daily job '$LABEL' (runs 07:00)."
+echo "Installed daily job '$LABEL' (runs 07:00, 17:00, 23:00)."
 echo "  plist:  $DEST"
 echo "  logs:   $PROJECT_DIR/logs/ingest.log"
 echo ""
 echo "Run it once now to test:   launchctl start $LABEL"
-echo "Remove it later:           launchctl unload $DEST && rm $DEST"
+echo "Remove it later:           bun run stop-cron"

@@ -8,6 +8,7 @@
     "authorize": "bun run scripts/authorize-gmail.ts",
     "extract:test": "bun run scripts/test-extract.ts",
     "setup-cron": "bash scripts/setup-cron.sh",
+    "stop-cron": "bash scripts/stop-cron.sh",
     "build:widget": "bun run scripts/build-widget.ts"
   },
   "devDependencies": {

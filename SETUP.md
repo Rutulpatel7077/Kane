@@ -26,8 +26,8 @@ them to this inbox (or set an auto-forward rule from your main inbox).
 > Each alert email = one transaction (e.g. "You spent $24.50 at METRO").
 
 ### 2. Enable the Gmail API
-Google Cloud Console → your project (`personal-access-stuff`) →
-**APIs & Services → Library → Gmail API → Enable**.
+Google Cloud Console → your project (the same one that owns the Sheets service
+account) → **APIs & Services → Library → Gmail API → Enable**.
 
 ### 3. Configure the OAuth consent screen
 APIs & Services → **OAuth consent screen**:

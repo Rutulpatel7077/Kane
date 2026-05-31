@@ -1,0 +1,24 @@
+{
+  "name": "kane",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "ingest": "bun run src/index.ts",
+    "authorize": "bun run scripts/authorize-gmail.ts",
+    "extract:test": "bun run scripts/test-extract.ts",
+    "setup-cron": "bash scripts/setup-cron.sh",
+    "build:widget": "bun run scripts/build-widget.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "csv-parse": "^6.2.1",
+    "googleapis": "^171.4.0",
+    "openai": "^6.33.0"
+  }
+}

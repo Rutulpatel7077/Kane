@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bun init:*)",
+      "Bash(bun add:*)",
+      "Bash(bun build:*)",
+      "Bash(bun run:*)",
+      "Bash(echo \"exit: $?\")"
+    ]
+  }
+}

@@ -23,7 +23,7 @@ sed -e "s|__BUN__|$BUN|g" -e "s|__PROJECT_DIR__|$PROJECT_DIR|g" "$TEMPLATE" > "$
 launchctl unload "$DEST" 2>/dev/null || true
 launchctl load "$DEST"
 
-echo "Installed daily job '$LABEL' (runs 07:00, 17:00, 23:00)."
+echo "Installed job '$LABEL' (runs at login + every 6h, catches up on wake)."
 echo "  plist:  $DEST"
 echo "  logs:   $PROJECT_DIR/logs/ingest.log"
 echo ""

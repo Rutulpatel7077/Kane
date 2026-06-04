@@ -86,17 +86,27 @@ Manually:
 bun run ingest
 ```
 
-Install the daily cron (runs 07:00 every day via launchd):
+Install the cron (runs at login + every 6h via launchd):
 ```bash
 bun run setup-cron
 ```
 - Logs: `logs/ingest.log`
 - Run once immediately: `launchctl start com.kane.ingest`
 - Remove it: `launchctl unload ~/Library/LaunchAgents/com.kane.ingest.plist && rm ~/Library/LaunchAgents/com.kane.ingest.plist`
-- Change the time: edit Hour/Minute in `scripts/com.kane.ingest.plist`, re-run `bun run setup-cron`.
+- Change the cadence: edit `StartInterval` in `scripts/com.kane.ingest.plist`, re-run `bun run setup-cron`.
 
-> The cron only runs while your Mac is awake. If it's asleep at 07:00, launchd
-> runs the job the next time the Mac wakes.
+> **Why an interval instead of a fixed time?** On a laptop that sleeps on
+> battery, fixed `StartCalendarInterval` times get silently skipped. The pipeline
+> is idempotent (`GMAIL_LOOKBACK_DAYS` window + dedup), so it instead runs on
+> load and every 6h, and a `StartInterval` missed during sleep fires once on the
+> next wake — so it always catches up while the Mac is awake.
+
+> **Optional — guarantee a daily run even if the laptop stays closed.** Schedule
+> a daily wake so the interval reliably fires right after:
+> ```bash
+> sudo pmset repeat wakeorpoweron MTWRFSU 07:55:00   # verify: pmset -g sched
+> ```
+> (`pmset` supports one repeating wake; cancel with `sudo pmset repeat cancel`.)
 
 ---
 

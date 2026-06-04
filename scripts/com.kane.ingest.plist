@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- launchd job: runs `bun run ingest` once a day.
+<!-- launchd job: runs `bun run ingest` on a sleep-tolerant schedule.
      Don't edit this template directly — run `bun run setup-cron`, which fills in
-     the real paths and installs it to ~/Library/LaunchAgents/. -->
+     the real paths and installs it to ~/Library/LaunchAgents/.
+
+     Why not StartCalendarInterval at fixed times? On a laptop that sleeps on
+     battery, a GUI agent's calendar triggers are silently skipped while asleep
+     and don't reliably catch up on wake. The pipeline is idempotent (it scans
+     the last GMAIL_LOOKBACK_DAYS days and dedups against the sheet), so instead
+     of exact clock times we run it:
+       - at login / agent load   (RunAtLoad)
+       - every few hours          (StartInterval)
+     A StartInterval missed during sleep DOES fire once on the next wake, so the
+     job runs whenever the laptop is actually awake and catches up what it missed. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -18,32 +28,20 @@
     <key>WorkingDirectory</key>
     <string>__PROJECT_DIR__</string>
 
-    <!-- Run every day at 07:00, 17:00, and 23:00. Add/edit entries to taste. -->
-    <key>StartCalendarInterval</key>
-    <array>
-        <dict>
-            <key>Hour</key>
-            <integer>7</integer>
-            <key>Minute</key>
-            <integer>0</integer>
-        </dict>
-        <dict>
-            <key>Hour</key>
-            <integer>17</integer>
-            <key>Minute</key>
-            <integer>0</integer>
-        </dict>
-        <dict>
-            <key>Hour</key>
-            <integer>23</integer>
-            <key>Minute</key>
-            <integer>0</integer>
-        </dict>
-    </array>
+    <!-- Run every 6 hours (21600s). If a fire time is missed because the Mac was
+         asleep, launchd runs it once on the next wake. -->
+    <key>StartInterval</key>
+    <integer>21600</integer>
 
-    <!-- If the Mac was asleep at a scheduled time, launchd runs it on wake. -->
+    <!-- Also run as soon as the agent loads (login / setup-cron / reboot), so a
+         freshly-woken laptop ingests right away instead of waiting for the next
+         interval. -->
     <key>RunAtLoad</key>
-    <false/>
+    <true/>
+
+    <!-- Don't relaunch faster than every 5 min, in case of rapid wake cycles. -->
+    <key>ThrottleInterval</key>
+    <integer>300</integer>
 
     <key>StandardOutPath</key>
     <string>__PROJECT_DIR__/logs/ingest.log</string>
